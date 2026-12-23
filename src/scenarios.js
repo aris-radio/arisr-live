@@ -18,7 +18,7 @@ export const SCENARIOS = [
   },
   {
     id: 'relay', title: 'Relay and repeater', speed: 0.2, send: [0, 3], text: 'Beyond the hill',
-    about: 'A and D cannot hear each other. B is a relay: it knows routes. C is a repeater: it holds no key and only repeats valid chunks of its network.',
+    about: 'A and D cannot hear each other. B is a relay: it knows routes. C is a repeater: it knows none and repeats every valid chunk of its network, without opening it.',
     nodes: [n(0, 0), n(0.7, 0.15, RELAY), n(1.35, 0, REPEATER), n(2.0, 0.15)],
   },
   {
