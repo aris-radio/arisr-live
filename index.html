@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARISR live</title>
+<meta name="description" content="The ARISR LoRa protocol running in your browser, and the board that runs it.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='5' fill='%23d9541e'/><circle cx='16' cy='16' r='12' fill='none' stroke='%230b6e69' stroke-width='3'/></svg>">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#network">ARISR</a>
+  <nav><a href="#network">Network</a><a href="#chunk">Chunk</a><a href="#board">Board</a><a href="https://github.com/aris-radio">GitHub</a></nav>
+</header>
+<main>
+  <section id="network">
+    <div class="intro">
+      <h1>A LoRa network, running here</h1>
+      <p>Every node below runs the C code of the ARISR firmware, compiled to WebAssembly. Only the radio waves are simulated.</p>
+    </div>
+    <div class="tabs" id="scenarios" role="group" aria-label="Scenario"></div>
+    <div class="stage">
+      <div class="map">
+        <canvas id="map" aria-label="Map of the simulated nodes"></canvas>
+        <div class="clock"><output id="clock">0 s</output><span id="rangeinfo"></span></div>
+        <div class="legend"><span class="k data">data</span><span class="k ack">acknowledgement</span><span class="k hello">discovery</span><span class="k courier">courier</span><span class="k attack">attacker</span></div>
+      </div>
+      <aside>
+        <p id="about"></p>
+        <form id="send">
+          <div class="row"><label>From <select id="from"></select></label><label>To <select id="to"></select></label></div>
+          <label>Message <input id="text" maxlength="400" autocomplete="off"></label>
+          <div class="row actions"><button class="primary">Send</button><span id="result" role="status"></span></div>
+        </form>
+        <div id="attack" hidden>
+          <div class="row"><button type="button" id="replay">Replay last chunk</button><button type="button" id="tamper">Change one bit</button></div>
+        </div>
+        <div id="node" class="node" aria-live="polite"></div>
+        <details class="radio"><summary>Radio settings</summary>
+          <div class="row"><label>Region <select id="region"></select></label><label>Spreading factor <select id="sf"></select></label></div>
+        </details>
+      </aside>
+      <div class="controls">
+        <button type="button" id="pause">Pause</button>
+        <label>Speed <select id="speed"><option value="0.05">1/20 of real time</option><option value="0.2">1/5 of real time</option><option value="1">Real time</option><option value="10">10 times faster</option><option value="60">60 times faster</option></select></label>
+        <label class="check"><input type="checkbox" id="hellos"> Show discovery in the log</label>
+        <button type="button" id="restart">Restart</button>
+      </div>
+      <ol id="log" aria-label="What happened"></ol>
+    </div>
+  </section>
+
+  <section id="chunk">
+    <h2>What travels through the air</h2>
+    <p>Choose a transmission in the log to take it apart. Without the key, the content stays unreadable.</p>
+    <div id="inspector"></div>
+  </section>
+
+  <section id="board">
+    <h2>The board that runs it</h2>
+    <p>STM32F411 microcontroller and SX1276 radio on four layers, designed in KiCad. <strong>Revision A has passed the design checks and has not been built or measured yet.</strong></p>
+    <div class="tabs" id="views" role="group" aria-label="View"></div>
+    <div id="viewer" class="viewer"></div>
+    <p class="note" id="viewnote"></p>
+    <div class="columns">
+      <div><h3>Pins</h3><div class="scroll"><table id="pins"></table></div></div>
+      <div><h3>Parts</h3><div class="scroll"><table id="bom"></table></div></div>
+    </div>
+    <p><a href="https://github.com/aris-radio/hardware-stm32f4xx">KiCad project and fabrication files</a></p>
+  </section>
+</main>
+<footer>ARIS Alliance. Code under GPL-2.0-or-later, hardware under CERN-OHL-S-2.0. <a href="https://github.com/aris-radio/documentation">Specification</a></footer>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
