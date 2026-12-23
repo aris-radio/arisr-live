@@ -5,7 +5,7 @@ import { SCENARIOS } from './scenarios.js';
 import { showChunk } from './inspector.js';
 
 const $ = (id) => document.getElementById(id);
-const COLOR = { data: '#c9470f', ack: '#0b6e69', hello: '#83938a', courier: '#6a4bb0', attack: '#b3202c' };
+const COLOR = { data: '#c9470f', ack: '#0b6e69', hello: '#83938a', courier: '#6a4bb0', sync: '#2463a8', attack: '#b3202c' };
 const ATTACKER = { x: 1.0, y: 0.75 };
 const ROLES = ['Node', 'Relay', 'Repeater', 'Courier'], LOG_MAX = 300;
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -128,7 +128,7 @@ function handle(events, quiet = false) {
       waves.push({ x: nodes[e.node].x, y: nodes[e.node].y, node: e.node, to: f.hasNext ? f.nextNode : -1, kind, t0: e.t, ms: e.handle });
       if (kind === 'hello') { if ($('hellos').checked) note(`${nameOf(e.node)} announces itself and its routes`, '', e.raw); continue; }
       if (kind === 'data' && f.destNode === +$('to').value) lastRaw = e.raw;
-      const own = f.originNode === e.node, what = kind === 'ack' ? `acknowledgement for ${nameOf(f.destNode)}` : kind === 'courier' && f.destNode < 0 ? 'message for a courier' : `message for ${nameOf(f.destNode)}`;
+      const own = f.originNode === e.node, what = kind === 'sync' ? `${f.ack ? 'question' : 'answer'} about freshness for ${nameOf(f.destNode)}` : kind === 'ack' ? `acknowledgement for ${nameOf(f.destNode)}` : kind === 'courier' && f.destNode < 0 ? 'message for a courier' : `message for ${nameOf(f.destNode)}`;
       const key = `${e.node}/${f.origin}/${f.counter}/${f.attempt}`;
       if (nodes.length <= 12 || own) note(`${nameOf(e.node)} ${lastTx?.has(key) ? 'repeats' : own ? 'transmits' : 'forwards'} the ${what}${f.hasNext && f.nextNode !== f.destNode ? ` through ${nameOf(f.nextNode)}` : ''}`, '', e.raw);
       (lastTx ??= new Set()).add(key);

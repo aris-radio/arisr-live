@@ -22,6 +22,7 @@ export function showChunk(raw, open, nameOf, forged = false) {
     if (o.err) plain.textContent = o.err === 15 || forged ? 'Rejected: the chunk was altered, so the authentication tag does not match.' : `Cannot be opened (error ${o.err}).`;
     else if (f.opt === 2) plain.textContent = `Role, position and ${o.data[12]} known route${o.data[12] === 1 ? '' : 's'}`;
     else if (f.opt === 1) plain.textContent = `Confirms chunk ${f.seq} of message ${f.id}`;
+    else if (f.opt === 4) plain.textContent = f.ack ? 'Asks whether that message is new or a recording' : 'Says which messages are really on their way';
     else plain.textContent = new TextDecoder().decode(f.opt === 3 ? o.data.subarray(23) : o.data);
   };
   key.onchange = reveal; reveal();
