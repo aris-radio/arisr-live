@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { loadSim, EVT } from '../src/sim.js';
+import { loadSim, EVT, REGIONS } from '../src/sim.js';
 import { dissect, hex } from '../src/frame.js';
 import { SCENARIOS } from '../src/scenarios.js';
 
@@ -46,6 +46,13 @@ test('the page and the C code read every chunk the same way', async () => {
   }
   assert.ok(opened > 5 && new Set(tx.map((e) => dissect(e.raw).opt)).size === 3, 'data, ack and hello seen');
   assert.ok(tx.some((e) => dissect(e.raw).extra === 1));
+});
+
+test('EU869, the last region of the list, is in the C code too', async () => {
+  const { sim, run, range } = await start(SCENARIOS[0], REGIONS.indexOf('EU869'));
+  assert.ok(range > (await start(SCENARIOS[0])).range, 'more power reaches further');
+  sim.send(0, 6, 'far');
+  assert.ok(run(60000).some((e) => e.type === EVT.MESSAGE && e.node === 6));
 });
 
 test('replayed and altered chunks are rejected', async () => {
