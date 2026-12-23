@@ -89,12 +89,12 @@ function whenSeen(node, f) {
 
 export function startHardware() {
   for (const b of FAMILY) $('boards').append(el('button', { type: 'button', id: `b-${b[0]}`, textContent: b[1], onclick: () => showBoard(b) }));
-  whenSeen($('family'), () => showBoard(FAMILY[0]));
+  whenSeen($('family'), () => { if (!familyTurn) showBoard(FAMILY[0]); });
   for (const v of VIEWS) $('views').append(el('button', { type: 'button', id: `v-${v.id}`, textContent: v.title, onclick: () => show(v) }));
   table($('pins'), ['Pin', 'Signal', 'Use'], PINS);
   fetch(`${BASE}bom.csv`).then((r) => r.text()).then((t) => {
     const rows = t.trim().split('\n').slice(1).map((l) => l.replace(/^"|"$/g, '').split('","'));
     table($('bom'), ['Reference', 'Value', 'Part'], rows.map((r) => [r[0].split(',').length > 4 ? `${r[1]} pieces` : r[0].replaceAll(',', ', '), r[2] === 'DNP' ? 'not fitted' : r[2], r[4]]));
   });
-  whenSeen($('board'), () => show(VIEWS[0]));
+  whenSeen($('board'), () => { if (!turn) show(VIEWS[0]); });
 }
