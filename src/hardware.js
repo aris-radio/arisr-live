@@ -51,7 +51,7 @@ async function show(view) {
     if (view.layers) { const c = await paint(view, 2000); if (mine === turn) { c.className = 'flat'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', view.title); box.replaceChildren(c); } return; }
     const { show3d } = await import('./board3d.js');
     if (mine !== turn) return;
-    const end = await show3d(box, `${BASE}board.glb`, await paint(VIEWS[1], 3000), await paint({ ...VIEWS[2], mirror: false }, 2000), OUTLINE, () => mine === turn);
+    const end = await show3d(box, `${BASE}board.glb`, await paint(VIEWS[1], 3000), await paint({ ...VIEWS[2], mirror: false }, 2000), () => mine === turn);
     if (mine === turn) stop = end; else end();
   } catch (e) { if (mine === turn) box.replaceChildren(el('span', { textContent: `The view could not be shown: ${e.message}` })); }
 }
@@ -60,13 +60,41 @@ function table(node, head, rows) {
   node.replaceChildren(el('thead', {}, el('tr', {}, ...head.map((t) => el('th', { textContent: t })))), el('tbody', {}, ...rows.map((r) => el('tr', {}, ...r.map((t) => el('td', { textContent: t }))))));
 }
 
+const FAMILY = [
+  ['edu', 'Edu', 'To learn. A big button to send, lights with icons, a sensor of temperature and humidity, and a place for a screen. The size of a bank card.'],
+  ['classic', 'Classic', 'To develop, or next to a computer. Every pin on a header, SMA antenna and a slot for a second radio. 76 x 50 mm.'],
+  ['mini', 'Mini', 'To leave in the field. Runs from a lithium cell and charges it by USB-C. 66 x 36 mm.'],
+  ['nano', 'Nano', 'To go inside your product: it is soldered flat by its edges. 23 x 54.5 mm.'],
+];
+let familyStop = null, familyTurn = 0;
+async function showBoard([id, , note]) {
+  const box = $('familyviewer'), mine = ++familyTurn, wanted = () => mine === familyTurn;
+  familyStop?.(); familyStop = null;
+  for (const b of $('boards').children) b.setAttribute('aria-pressed', b.id === `b-${id}`);
+  $('boardnote').textContent = `${note} Drag to turn it, scroll to zoom.`;
+  box.replaceChildren(el('span', { textContent: 'Loading' }));
+  try {
+    const { show3d } = await import('./board3d.js');
+    if (!wanted()) return;
+    const end = await show3d(box, `${import.meta.env.BASE_URL}family/${id}.glb`, null, null, wanted);
+    if (wanted()) familyStop = end; else end();
+  } catch (e) { if (wanted()) box.replaceChildren(el('span', { textContent: `The board could not be shown: ${e.message}` })); }
+}
+
+/** Runs f once, when the element is about to be seen. */
+function whenSeen(node, f) {
+  const seen = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { seen.disconnect(); f(); } }, { rootMargin: '200px' });
+  seen.observe(node);
+}
+
 export function startHardware() {
+  for (const b of FAMILY) $('boards').append(el('button', { type: 'button', id: `b-${b[0]}`, textContent: b[1], onclick: () => showBoard(b) }));
+  whenSeen($('family'), () => showBoard(FAMILY[0]));
   for (const v of VIEWS) $('views').append(el('button', { type: 'button', id: `v-${v.id}`, textContent: v.title, onclick: () => show(v) }));
   table($('pins'), ['Pin', 'Signal', 'Use'], PINS);
   fetch(`${BASE}bom.csv`).then((r) => r.text()).then((t) => {
     const rows = t.trim().split('\n').slice(1).map((l) => l.replace(/^"|"$/g, '').split('","'));
     table($('bom'), ['Reference', 'Value', 'Part'], rows.map((r) => [r[0].split(',').length > 4 ? `${r[1]} pieces` : r[0].replaceAll(',', ', '), r[2] === 'DNP' ? 'not fitted' : r[2], r[4]]));
   });
-  const seen = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { seen.disconnect(); show(VIEWS[0]); } }, { rootMargin: '200px' });
-  seen.observe($('board'));
+  whenSeen($('board'), () => show(VIEWS[0]));
 }

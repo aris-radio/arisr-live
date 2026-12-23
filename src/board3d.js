@@ -3,7 +3,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-export async function show3d(box, url, top, bottom, outline, wanted) {
+/** top and bottom are drawings for the faces of the bare board. Without them the model keeps its own. */
+export async function show3d(box, url, top, bottom, wanted) {
   const { scene: model } = await new GLTFLoader().loadAsync(url);
   if (!wanted()) return () => {};
   const renderer = new WebGLRenderer({ antialias: true });
@@ -19,7 +20,7 @@ export async function show3d(box, url, top, bottom, outline, wanted) {
   const area = Math.max(...boxes.map(([a]) => a)), pcb = new Box3();
   for (const [a, b] of boxes) if (a > area * 0.98) pcb.union(b);
   const size = pcb.getSize(new Vector3()), mid = pcb.getCenter(new Vector3());
-  for (const [canvas, y, dir] of [[top, pcb.max.y, 1], [bottom, pcb.min.y, -1]]) {
+  for (const [canvas, y, dir] of [[top, pcb.max.y, 1], [bottom, pcb.min.y, -1]].filter(([c]) => c)) {
     const map = new CanvasTexture(canvas); map.colorSpace = SRGBColorSpace; map.anisotropy = 8;
     const m = new Mesh(new PlaneGeometry(size.x, size.z), new MeshStandardMaterial({ map, roughness: 0.55, metalness: 0.1, side: DoubleSide, alphaTest: 0.5 }));
     m.rotation.x = -Math.PI / 2; m.position.set(mid.x, y + dir * size.x * 0.0004, mid.z); scene.add(m);
@@ -31,7 +32,7 @@ export async function show3d(box, url, top, bottom, outline, wanted) {
     const w = box.clientWidth, h = box.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
   };
   fit();
-  camera.position.copy(mid).add(new Vector3(-0.22, 0.95, 0.95).multiplyScalar(size.x * Math.max(1, 1.6 / camera.aspect)));
+  camera.position.copy(mid).add(new Vector3(-0.22, 0.95, 0.95).multiplyScalar(Math.max(size.x * Math.max(1, 1.6 / camera.aspect), size.z * 1.5)));
   controls.update();
   box.replaceChildren(renderer.domElement);
   const watch = new ResizeObserver(fit); watch.observe(box);

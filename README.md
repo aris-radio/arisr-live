@@ -2,13 +2,14 @@
 
 # arisr-live
 
-The ARISR protocol running in a web page, and the board that runs it.
+The ARISR protocol running in a web page, and the boards that run it.
 
 * **Network**: up to 60 nodes on a map. Send messages, drag nodes, switch them off, let a courier carry a message between two
   networks, or replay and alter chunks as an attacker. The nodes are the C code of
   [`lib-protoarisr-c`](https://github.com/aris-radio/lib-protoarisr-c), the same as in the firmware, compiled to WebAssembly (32 KB).
 * **Chunk**: any transmission byte by byte, with or without the network key.
-* **Board**: 3D model, copper layers, schematic, pins and parts of
+* **Boards**: the four of the family, [`hardware`](https://github.com/aris-radio/hardware), in 3D.
+* **Reference board**: 3D model, copper layers, schematic, pins and parts of
   [`hardware-stm32f4xx`](https://github.com/aris-radio/hardware-stm32f4xx).
 
 What is not real is the radio: distance, noise, random fading, collisions with capture effect and half duplex come from a model.
@@ -30,8 +31,9 @@ reads each chunk exactly as the C code does.
 |---|---|---|
 | `npm run wasm` | `public/arisr.wasm` | `../lib-protoarisr-c` (or `LIB=`) and Zig (`pip install ziglang`, or `ZIG=`) |
 | `npm run hardware` | `public/hardware/` | `../hardware-stm32f4xx` (or `HW=`) and KiCad 8 |
+| Copy `docs/models/*.glb` | `public/family/` | `../hardware` |
 
-Both are committed, so that the page can be built with Node alone. Each push to `main` publishes the page on GitHub Pages
+All are committed, so that the page can be built with Node alone. Each push to `main` publishes the page on GitHub Pages
 (in the repository settings, Pages must have *GitHub Actions* as source).
 
-Licence: GPL-2.0-or-later. The drawings and model of the board are under CERN-OHL-S-2.0.
+Licence: GPL-2.0-or-later. The drawings and models of the boards are under CERN-OHL-S-2.0.

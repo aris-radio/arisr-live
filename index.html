@@ -11,7 +11,7 @@
 <body>
 <header>
   <a class="brand" href="#network">ARISR</a>
-  <nav><a href="#network">Network</a><a href="#chunk">Chunk</a><a href="#board">Board</a><a href="https://github.com/aris-radio">GitHub</a></nav>
+  <nav><a href="#network">Network</a><a href="#chunk">Chunk</a><a href="#family">Boards</a><a href="https://github.com/aris-radio">GitHub</a></nav>
 </header>
 <main>
   <section id="network">
@@ -57,8 +57,17 @@
     <div id="inspector"></div>
   </section>
 
+  <section id="family">
+    <h2>The ARIS boards</h2>
+    <p>Four shapes, one firmware. <strong>They have passed the design checks and have not been built or measured yet.</strong></p>
+    <div class="tabs" id="boards" role="group" aria-label="Board"></div>
+    <div id="familyviewer" class="viewer"></div>
+    <p class="note" id="boardnote"></p>
+    <p><a href="https://github.com/aris-radio/hardware">Designs and fabrication files of the four</a></p>
+  </section>
+
   <section id="board">
-    <h2>The board that runs it</h2>
+    <h2>Inside the reference board</h2>
     <p>STM32F411 microcontroller and SX1276 radio on four layers, designed in KiCad. <strong>Revision A has passed the design checks and has not been built or measured yet.</strong></p>
     <div class="tabs" id="views" role="group" aria-label="View"></div>
     <div id="viewer" class="viewer"></div>
