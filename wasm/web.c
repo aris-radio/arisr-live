@@ -22,4 +22,4 @@ int web_open(int node, int net, int len)
 }
 int web_plain_at(void) { return plain_at; }
 int web_plain_len(void) { return plain_len; }
-int web_airtime_ms(int sf, int region, int len) { const arisr_region_t *r = arisr_region((uint8_t)region); return (int)(arisr_airtime_us((uint8_t)sf, r->bw_hz, r->cr, (uint16_t)len) / 1000); }
+int web_airtime_ms(int sf, int region, int len) { const arisr_region_t *r = arisr_region((uint8_t)region); return (int)((sf ? arisr_airtime_us((uint8_t)sf, r->bw_hz, r->cr, (uint16_t)len) : arisr_phy_fsk50.airtime_us((uint16_t)len)) / 1000); }

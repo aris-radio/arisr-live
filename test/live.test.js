@@ -8,9 +8,9 @@ import { SCENARIOS } from '../src/scenarios.js';
 const wasm = readFileSync(new URL('../public/arisr.wasm', import.meta.url));
 const text = (b) => new TextDecoder().decode(b);
 
-async function start(s, region = 0) {
+async function start(s, region = 0, sf = 7) {
   const sim = await loadSim(wasm);
-  sim.reset({ seed: 3, region, helloMs: s.helloMs });
+  sim.reset({ seed: 3, region, sf, helloMs: s.helloMs });
   const range = sim.range(), nodes = s.nodes.map((v) => ({ ...v }));
   nodes.forEach((v, i) => assert.equal(sim.add(v.x * range, v.y * range, v.role, v.net, v.net2), i));
   const run = (ms) => { const out = []; for (let t = 0; t < ms; t += 100) { s.tick?.(sim, sim.now(), nodes, range); sim.step(100); out.push(...sim.events()); } return out; };
@@ -18,9 +18,9 @@ async function start(s, region = 0) {
   return { sim, run, range };
 }
 
-for (const s of SCENARIOS) {
-  test(`scenario "${s.title}" delivers its message`, async () => {
-    const { sim, run } = await start(s);
+for (const s of SCENARIOS) for (const [sf, radio] of [[7, 'LoRa'], [0, 'FSK']]) {
+  test(`scenario "${s.title}" delivers its message with ${radio}`, async () => {
+    const { sim, run } = await start(s, 0, sf);
     const h = s.courierNet !== undefined ? sim.sendCourier(...s.send, s.courierNet, s.text) : sim.send(...s.send, s.text);
     assert.ok(h >= 0, `send returned ${h}`);
     const ev = run(s.courierNet !== undefined ? 400000 : 60000);

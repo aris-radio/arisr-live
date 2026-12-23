@@ -20,7 +20,8 @@ export async function startNetwork() {
   sim = await loadSim(await response.arrayBuffer());
   for (const s of SCENARIOS) $('scenarios').append(el('button', { type: 'button', textContent: s.title, id: `s-${s.id}`, onclick: () => load(s) }));
   REGIONS.forEach((r, i) => $('region').append(el('option', { value: i, textContent: r })));
-  for (let s = 7; s <= 12; s++) $('sf').append(el('option', { value: s, textContent: `SF${s}` }));
+  for (let s = 7; s <= 12; s++) $('sf').append(el('option', { value: s, textContent: `LoRa SF${s}` }));
+  $('sf').append(el('option', { value: 0, textContent: 'FSK, no LoRa' }));
   $('region').onchange = $('sf').onchange = $('restart').onclick = () => load(scene);
   $('speed').onchange = () => { speed = +$('speed').value; };
   $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Continue' : 'Pause'; };
@@ -35,7 +36,7 @@ export async function startNetwork() {
 
 function load(s) {
   scene = s; waves = []; marks = []; lastRaw = lastTx = pending = hot = null; picked = 0; follow = true;
-  sim.reset({ seed: 3, sf: +$('sf').value || 7, region: +$('region').value || 0, helloMs: s.helloMs });
+  sim.reset({ seed: 3, sf: +$('sf').value, region: +$('region').value || 0, helloMs: s.helloMs });
   range = sim.range();
   nodes = s.nodes.map((v) => ({ ...v, on: true }));
   nodes.forEach((v) => sim.add(v.x * range, v.y * range, v.role, v.net, v.net2));
@@ -56,7 +57,7 @@ function load(s) {
   const xs = nodes.map((v) => v.x), ys = nodes.map((v) => v.y);
   if (s.attack) ys.push(ATTACKER.y);
   box = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
-  $('rangeinfo').textContent = `typical range ${(range / 1000).toFixed(1)} km, ${sim.airtime(+$('sf').value, +$('region').value, 60)} ms for 60 bytes`;
+  $('rangeinfo').textContent = `typical range ${(range / 1000).toFixed(range < 1000 ? 2 : 1)} km, ${sim.airtime(+$('sf').value, +$('region').value, 60)} ms for 60 bytes`;
   note(`The ${nodes.length} nodes have discovered each other`);
   send();
   showNode();
