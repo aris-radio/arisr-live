@@ -7,7 +7,9 @@ import { showChunk } from './inspector.js';
 const $ = (id) => document.getElementById(id);
 const COLOR = { data: '#c9470f', ack: '#0b6e69', hello: '#83938a', courier: '#6a4bb0', sync: '#2463a8', attack: '#b3202c' };
 const ATTACKER = { x: 1.0, y: 0.75 };
-const ROLES = ['Node', 'Relay', 'Repeater', 'Courier'], LOG_MAX = 300;
+const ROLES = ['Node', 'Relay', 'Repeater', 'Courier'];
+const DOES = ['Sends, receives, and forwards for the others.', 'Forwards along the routes. Sends nothing of its own.', 'Repeats every valid chunk once. Knows no routes and opens nothing.', 'Belongs to both networks and carries messages from one to the other.'];
+const LOG_MAX = 300;
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const text = (b) => new TextDecoder().decode(b);
 export const nameOf = (i) => i === -1 ? 'everyone' : i == null ? 'unknown' : i < 26 ? String.fromCharCode(65 + i) : `N${i}`;
@@ -29,6 +31,7 @@ export async function startNetwork() {
   $('send').onsubmit = (e) => { e.preventDefault(); send(); };
   $('replay').onclick = () => attack(false);
   $('tamper').onclick = () => attack(true);
+  for (const b of document.querySelectorAll('[data-scene]')) b.onclick = () => { load(SCENARIOS.find((s) => s.id === b.dataset.scene)); picked = +b.dataset.node; showNode(); $('network').scrollIntoView(); };
   bindMap();
   load(SCENARIOS[0]);
   requestAnimationFrame(frame);
@@ -160,7 +163,8 @@ function showNode() {
   }
   const [h, p, d, b] = box.children;
   h.textContent = `${nameOf(picked)}, ${ROLES[v.role].toLowerCase()}`;
-  p.textContent = !v.on ? 'Switched off.' : path ? `Route to ${nameOf(to)}: ${path.map(nameOf).join(' – ')}` : to >= 0 && to !== picked ? `No route to ${nameOf(to)}.` : 'Drag it to move it.';
+  const does = v.role === ROLE.REPEATER ? '' : ' ' + (path ? `Route to ${nameOf(to)}: ${path.map(nameOf).join(' – ')}` : to >= 0 && to !== picked && nodes[to].net === v.net ? `No route to ${nameOf(to)}.` : 'Drag it to move it.');
+  p.textContent = !v.on ? 'Switched off.' : DOES[v.role] + does;
   d.replaceChildren(dl);
   b.textContent = v.on ? 'Switch off' : 'Switch on';
 }

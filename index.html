@@ -11,7 +11,7 @@
 <body>
 <header>
   <a class="brand" href="#network">ARISR</a>
-  <nav><a href="#network">Network</a><a href="#chunk">Chunk</a><a href="#family">Boards</a><a href="https://github.com/aris-radio">GitHub</a></nav>
+  <nav><a href="#network">Network</a><a href="#how">How it works</a><a href="#chunk">Chunk</a><a href="#family">Boards</a><a href="https://github.com/aris-radio">GitHub</a></nav>
 </header>
 <main>
   <section id="network">
@@ -49,6 +49,74 @@
       </div>
       <ol id="log" aria-label="What happened"></ol>
     </div>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <p>There is no master, no gateway and no Internet. All the modules run the same program, and the network is what they agree on. This is the way of a message:</p>
+    <ol class="steps">
+      <li><h3>Discovery</h3><p>On starting, and then about once a minute, each node announces who it is and whom it can reach. The others learn from it.</p></li>
+      <li><h3>Route</h3><p>Each node keeps only the next hop towards each destination, and what it costs. Two solid hops are better than one bad one.</p></li>
+      <li><h3>Lock</h3><p>The message is divided into chunks. Each one is encrypted and signed with the key of the network. Without the key it cannot be read or changed unnoticed.</p></li>
+      <li><h3>Hop by hop</h3><p>Only the next hop forwards the chunk. The one before hears it pass on, and that is its confirmation. If it hears nothing, it repeats it. Without a route, everybody repeats it once.</p></li>
+      <li><h3>Acknowledgement</h3><p>The destination checks the signature and that the chunk is not an old copy, and answers. If no answer comes back, the origin tries again, six times in all.</p></li>
+    </ol>
+    <p>Before each transmission, a node checks that the law still leaves it time on the air, and listens in case somebody else is speaking.</p>
+
+    <h2 id="roles">What each node does</h2>
+    <p>The role is one setting. The shapes are those of the map: touch a node there to see what it is doing.</p>
+    <div class="roles">
+      <article>
+        <h3><svg class="shape" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="#1c2b2a"/></svg>Node</h3>
+        <p>A device with something to say: a sensor, a gate, a drone.</p>
+        <ul>
+          <li>Sends and receives messages</li>
+          <li>Also forwards those of others, so a network of nodes alone is complete</li>
+          <li>Knows the routes</li>
+        </ul>
+        <button type="button" data-scene="mesh" data-node="0">See node A</button>
+      </article>
+      <article>
+        <h3><svg class="shape" viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="6" width="20" height="20" fill="#fbfaf6"/></svg>Relay</h3>
+        <p>A node without a user, somewhere high up with power.</p>
+        <ul>
+          <li>Forwards along the routes</li>
+          <li>Never sends messages of its own: it refuses</li>
+          <li>Obeys changes of key</li>
+        </ul>
+        <button type="button" data-scene="relay" data-node="1">See relay B</button>
+      </article>
+      <article>
+        <h3><svg class="shape" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 29 16 16 29 3 16Z" fill="#fbfaf6"/></svg>Repeater</h3>
+        <p>Repeats once every valid chunk of its network, for everybody.</p>
+        <ul>
+          <li>Knows no routes and does not announce itself</li>
+          <li>Never opens a message</li>
+          <li>Fills the channel more than a relay, so choose a relay if you can</li>
+        </ul>
+        <button type="button" data-scene="relay" data-node="2">See repeater C</button>
+      </article>
+      <article>
+        <h3><svg class="shape" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="#6a4bb0"/></svg>Courier</h3>
+        <p>Belongs to two networks that cannot hear each other: a boat, a van, a drone.</p>
+        <ul>
+          <li>Keeps the message, travels and delivers it</li>
+          <li>Opens it with one key and closes it with the other, so it can read it</li>
+          <li>Loses what it carries if it is switched off</li>
+        </ul>
+        <button type="button" data-scene="courier" data-node="6">See courier G</button>
+      </article>
+    </div>
+    <div class="scroll"><table class="can">
+      <thead><tr><th></th><th>Node</th><th>Relay</th><th>Repeater</th><th>Courier</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Sends messages of its own</th><td>yes</td><td>no</td><td>no</td><td>yes</td></tr>
+        <tr><th scope="row">Delivers messages to its host</th><td>yes</td><td>no</td><td>no</td><td>yes</td></tr>
+        <tr><th scope="row">Passes on those of others</th><td>yes, can be turned off</td><td>yes</td><td>yes</td><td>yes</td></tr>
+        <tr><th scope="row">Knows routes</th><td>yes</td><td>yes</td><td>no</td><td>yes</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">More in the book: <a href="https://aris-radio.github.io/documentation/build/roles.html">the roles</a>, <a href="https://aris-radio.github.io/documentation/inside/network.html">the network step by step</a> and <a href="https://aris-radio.github.io/documentation/inside/protocol.html">the specification</a>.</p>
   </section>
 
   <section id="chunk">

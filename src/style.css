@@ -78,9 +78,21 @@ th { font-weight: 600; } td:first-child { white-space: nowrap; }
 .viewer canvas { cursor: grab; } .viewer canvas.flat { position: absolute; inset: 2%; width: 96%; height: 96%; object-fit: contain; cursor: default; }
 .viewer.sheet { overflow: auto; display: block; background: #fff; } .viewer.sheet img { width: max(100%, 1500px); display: block; }
 .note { color: var(--soft); margin-top: 8px; font-size: .92rem; }
+.steps { counter-reset: s; list-style: none; margin: 20px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px 24px; }
+.steps li { counter-increment: s; border-top: 2px solid var(--ink); padding-top: 8px; }
+.steps h3 { margin: 0 0 4px; } .steps h3::before { content: counter(s) ". "; color: var(--orange); }
+.steps p { font-size: .95rem; margin: 0; }
+#roles { margin-top: 36px; }
+.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 16px 0 24px; }
+.roles article { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px 16px; }
+.roles h3 { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; } .roles p { margin: 0 0 8px; }
+.roles ul { margin: 0 0 14px; padding-left: 18px; font-size: .95rem; } .roles button { margin-top: auto; align-self: start; }
+.shape { width: 26px; height: 26px; stroke: var(--ink); stroke-width: 2.4; }
+.can { min-width: 600px; table-layout: fixed; } .can tbody th { font-weight: 400; color: var(--soft); }
 .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px; margin-bottom: 20px; }
 footer { padding-block: 24px 40px; border-top: 1px solid var(--line); font-size: .9rem; color: var(--soft); }
 @media (max-width: 900px) {
+  nav { gap: 14px; font-size: .92rem; white-space: nowrap; } nav a[href='#network'] { display: none; } header { gap: 14px; }
   .stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "controls" "side" "log"; } aside { margin-top: 16px; }
   .map { min-height: 380px; } .columns { grid-template-columns: minmax(0, 1fr); gap: 8px; } .fields td:last-child, .fields th:last-child { display: none; }
 }
