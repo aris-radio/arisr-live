@@ -1,5 +1,5 @@
 // Decoder of the ARISR v3 outer structure, written from the specification and independent from the C code.
-export const OPT = ['data', 'ack', 'hello', 'courier', 'sync'];
+export const OPT = ['data', 'ack', 'hello', 'courier', 'sync', 'admin'];
 const SEC = ['none (CRC only)', 'AES-128-GCM'];
 
 export function crc16(b) {
