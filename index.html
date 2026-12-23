@@ -57,11 +57,21 @@
     <ol class="steps">
       <li><h3>Discovery</h3><p>On starting, and then about once a minute, each node announces who it is and whom it can reach. The others learn from it.</p></li>
       <li><h3>Route</h3><p>Each node keeps only the next hop towards each destination, and what it costs. Two solid hops are better than one bad one.</p></li>
-      <li><h3>Lock</h3><p>The message is divided into chunks. Each one is encrypted and signed with the key of the network. Without the key it cannot be read or changed unnoticed.</p></li>
+      <li><h3>Lock</h3><p>The message is divided into chunks. Each one is encrypted and signed with the <a href="#networks">key of the network</a>. Without the key it cannot be read or changed unnoticed.</p></li>
       <li><h3>Hop by hop</h3><p>Only the next hop forwards the chunk. The one before hears it pass on, and that is its confirmation. If it hears nothing, it repeats it. Without a route, everybody repeats it once.</p></li>
       <li><h3>Acknowledgement</h3><p>The destination checks the signature and that the chunk is not an old copy, and answers. If no answer comes back, the origin tries again, six times in all.</p></li>
     </ol>
     <p>Before each transmission, a node checks that the law still leaves it time on the air, and listens in case somebody else is speaking.</p>
+
+    <h2 id="networks">What makes a network</h2>
+    <p>Two things, the same in all its nodes: an <strong>ID</strong> of 4 bytes, which is its name, and a <strong>key</strong> of 16 bytes, which is its secret. The key never travels with the messages. Each chunk goes through three doors:</p>
+    <ol class="steps">
+      <li><h3>The ID</h3><p>It goes in the clear at both ends of the chunk. A node ignores what carries the ID of another network.</p></li>
+      <li><h3>The word ARIS</h3><p>Its four letters are shifted by a number that comes from the key and the ID. If they do not read ARIS on the way back, the chunk is from another network. This is quick, but it is one byte: it sorts, it does not protect.</p></li>
+      <li><h3>The seal</h3><p>This is the proof. The content is encrypted with AES-128 and carries a tag of 8 bytes that only somebody with the key can make. If one bit changes, the tag does not match and the chunk is rejected.</p></li>
+    </ol>
+    <p>So a node belongs to a network if it has its ID and its key. Two networks can share the same air without mixing. A network without a key is <em>public</em>: anybody can read it and write in it.</p>
+    <p><button type="button" data-scene="attack" data-node="2">See an attacker without the key</button></p>
 
     <h2 id="roles">What each node does</h2>
     <p>The role is one setting. The shapes are those of the map: touch a node there to see what it is doing.</p>

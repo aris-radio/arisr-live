@@ -82,7 +82,7 @@ th { font-weight: 600; } td:first-child { white-space: nowrap; }
 .steps li { counter-increment: s; border-top: 2px solid var(--ink); padding-top: 8px; }
 .steps h3 { margin: 0 0 4px; } .steps h3::before { content: counter(s) ". "; color: var(--orange); }
 .steps p { font-size: .95rem; margin: 0; }
-#roles { margin-top: 36px; }
+#roles, #networks { margin-top: 36px; }
 .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 16px 0 24px; }
 .roles article { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px 16px; }
 .roles h3 { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; } .roles p { margin: 0 0 8px; }
