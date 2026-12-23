@@ -1,6 +1,6 @@
 // Thin wrapper around arisr.wasm: the same C code as the firmware, with a simulated radio.
 export const ROLE = { NODE: 0, RELAY: 1, REPEATER: 2, COURIER: 3 };
-export const REGIONS = ['EU868', 'EU433', 'US915', 'AU915', 'AS923', 'IN865', 'KR920'];
+export const REGIONS = ['EU868', 'EU433', 'US915', 'AU915', 'AS923', 'IN865', 'KR920', 'EU869'];
 export const EVT = {
   TX: 0, RX: 1, DROP: 2, FORWARD: 3, DELIVERED: 4, ACKED: 5, RETRY: 6, SENT: 7, FAILED: 8, PEER: 9, ROUTE: 10, COURIER: 11,
   TX_START: 100, TX_END: 101, COLLISION: 102, MESSAGE: 103,
